@@ -12,7 +12,7 @@ Keep this table up to date whenever the updater is integrated, upgraded or remov
 
 | Application | Repository | Integration | Release API |
 | --- | --- | --- | --- |
-| PSX Simlink Bridge v2 | [PSX-Simlink-Bridge-v2](https://github.com/JamieJanssen/PSX-Simlink-Bridge-v2) | Planned; first integration | [Releases API](https://api.github.com/repos/JamieJanssen/PSX-Simlink-Bridge-v2/releases) |
+| PSX Simlink Bridge v2 | [PSX-Simlink-Bridge-v2](https://github.com/JamieJanssen/PSX-Simlink-Bridge-v2) | Integrated in beta.6 (Windows); testing pending | [Releases API](https://api.github.com/repos/JamieJanssen/PSX-Simlink-Bridge-v2/releases) |
 | PSX Launcher | Pending integration | Planned | Not configured |
 | PSX WINCTRL PFPx | Pending integration | Planned | Not configured |
 | PSX Volanta Bridge | Pending integration | Planned | Not configured |
@@ -26,8 +26,10 @@ For each integration, record the application version, updater version or pinned 
 - Verified example: https://github.com/JamieJanssen/PSX-Simlink-Bridge-v2/releases/tag/v2.0.0-beta.5
 - Published Windows asset: `PSX-Simlink-Bridge-Windows-x64.exe`
 - Proposed macOS assets (not yet published): `PSX-Simlink-Bridge-macOS-arm64.zip`, `PSX-Simlink-Bridge-macOS-x64.zip`.
-- Integration version: not yet assigned.
-- Planned startup check: disabled in `--headless` mode; optional startup setting for normal operation.
+- Integration version: 2.0.0-beta.6, Windows x64 only; updater 0.1.0 pinned to `b9cfd616e00f572fde60df6ea58ca1e31e8d539b`.
+- Bridge integration commit: `2d40b5c3da0c39ebe9596afb5a0629e2033cf249`.
+- Invocation: Windows GUI startup and Settings Save; result polled by existing 500 ms UI timer. Nonmodal host-native popup. INI stores CheckForUpdates and SkipVersion. macOS integration pending.
+- Startup check: disabled in `--headless` mode; optional startup setting for normal operation.
 
 ## Planned architecture
 
