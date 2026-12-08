@@ -4,7 +4,7 @@ Shared update-checking library for JamieJets PSX applications.
 
 ## Status
 
-Design and integration registry. The library is not yet implemented; no applications currently use it.
+Version 0.1.0: non-blocking release discovery library. Host applications own their UI and persistent preferences. Build and live tests pending.
 
 ## Application registry
 
@@ -75,7 +75,7 @@ Prefix with the application name, using consistent hyphenation. The version belo
 - Persist the preference independently per application (INI convention: `[Updater]`, `CheckForUpdates=true/false`).
 - Apply changes immediately on Save, without restarting. Default restores the enabled preference; Cancel leaves the saved preference unchanged.
 - Disabled means the updater is entirely inactive: do not initialize its network client, start a new updater worker, make GitHub/API requests, schedule checks or show update notifications.
-- If disabled during an active check, request cancellation, invalidate its result and suppress any pending notification. An already-issued network request cannot be retroactively undone; it must terminate within the bounded network deadline without blocking the host application.
+- If disabled during an active check, request cancellation, invalidate its result and suppress any pending notification. An already-issued network request cannot be retroactively undone. Version 0.1.0 invalidates its result immediately and relies on request timeouts; a stalled resolver may outlive the logical deadline but cannot block the host or start overlapping checks. Active transport cancellation is not implemented.
 - Re-enabling permits a fresh check; never overlap workers. Headless mode remains an overriding suppression of update checks.
 - Verify disabled operation with a network-request counter or mock endpoint (zero requests on disabled startup), persistence across restarts, and a disable-during-check test.
 - Persist skipped versions per application.
@@ -90,4 +90,5 @@ When changing the updater, update this README with the actual dependencies, publ
 
 ## Changelog
 
-- Initial documentation: architecture, release discovery rules and application registry. No Rust code or integration yet.
+- 0.1.0: Rust library, reqwest 0.12 (blocking worker with rustls), serde 1 and semver 1. Public API: Config, Checker::set_enabled, Checker::poll and Update. Includes selection and disabled-state unit tests (not yet run).
+- Initial documentation: architecture, release discovery rules and application registry.
