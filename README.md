@@ -4,7 +4,7 @@ Shared update-checking library for JamieJets PSX applications.
 
 ## Status
 
-Version 0.2.0: non-blocking release discovery library. Host applications own their UI and persistent preferences. Build and live tests pending.
+Version 0.2.0: non-blocking release discovery library. Host applications own their UI and persistent preferences. Windows integration confirmed working by the maintainer in PSX Simlink Bridge beta.9. Automated regression tests and macOS integration testing remain pending.
 
 ## Application registry
 
@@ -12,7 +12,7 @@ Keep this table up to date whenever the updater is integrated, upgraded or remov
 
 | Application | Repository | Integration | Release API |
 | --- | --- | --- | --- |
-| PSX Simlink Bridge v2 | [PSX-Simlink-Bridge-v2](https://github.com/JamieJanssen/PSX-Simlink-Bridge-v2) | Integrated since beta.6; beta.8 uses 0.2.0 (Windows); testing pending | [Releases API](https://api.github.com/repos/JamieJanssen/PSX-Simlink-Bridge-v2/releases) |
+| PSX Simlink Bridge v2 | [PSX-Simlink-Bridge-v2](https://github.com/JamieJanssen/PSX-Simlink-Bridge-v2) | Integrated since beta.6; beta.9 uses 0.2.0 (Windows), maintainer-tested | [Releases API](https://api.github.com/repos/JamieJanssen/PSX-Simlink-Bridge-v2/releases) |
 | PSX Launcher | Pending integration | Planned | Not configured |
 | PSX WINCTRL PFPx | Pending integration | Planned | Not configured |
 | PSX Volanta Bridge | Pending integration | Planned | Not configured |
@@ -26,17 +26,20 @@ For each integration, record the application version, updater version or pinned 
 - Verified example: https://github.com/JamieJanssen/PSX-Simlink-Bridge-v2/releases/tag/v2.0.0-beta.5
 - Published Windows asset: `PSX-Simlink-Bridge-Windows-x64.exe`
 - Proposed macOS assets (not yet published): `PSX-Simlink-Bridge-macOS-arm64.zip`, `PSX-Simlink-Bridge-macOS-x64.zip`.
-- Current integration: 2.0.0-beta.8, Windows x64; updater 0.2.0 pinned to `93a421c6631fe8bb9ddeae0577375bc94139f042` (native WinHTTP).
+- Current integration: 2.0.0-beta.9, Windows x64; updater 0.2.0 pinned to `93a421c6631fe8bb9ddeae0577375bc94139f042` (native WinHTTP).
 - Previous integration: beta.6–beta.7, updater 0.1.0 pinned to `b9cfd616e00f572fde60df6ea58ca1e31e8d539b`.
+- Bridge beta.9 commit: `4a83120b9df9f7b997bae964ce6f08117e94c950`.
 - Bridge beta.8 commit: `bbbb9c4b2b93c9a9829ea9dacd63090cb0e79a53`; initial beta.6 integration: `2d40b5c3da0c39ebe9596afb5a0629e2033cf249`.
 - Invocation: Windows GUI startup and Settings Save; result polled by existing 500 ms UI timer. Nonmodal host-native popup. INI stores CheckForUpdates and SkipVersion. macOS integration pending.
+- Configuration file: `PSX-Simlink-Bridge.ini`.
+- Windows validation: maintainer reports beta.9 working. The native WinHTTP backend and optimized release profile reduced the executable from approximately 5.2 MB in beta.7 to under 2 MB in beta.8. Dedicated offline, cancellation and automated regression tests are not independently verified.
 - Startup check: disabled in `--headless` mode; optional startup setting for normal operation.
 
-## Planned architecture
+## Architecture
 
 A reusable Rust library compiled into each application, not a separate executable. Each application supplies its own repository, current version and platform-specific asset mapping. No GitHub token is required at runtime for public release repositories.
 
-The initial version will notify users of an available update and offer a download link. Automatic installation and downgrade support are future extensions.
+The current version notifies users of an available update and offers a download link through the host application. Automatic installation and downgrade support are future extensions.
 
 ### Release discovery
 
@@ -71,7 +74,7 @@ The updater must be fail-open: application startup, UI, PSX connections and tele
 
 Prefix with the application name, using consistent hyphenation. The version belongs in the release tag (e.g. `v2.0.0-beta.5`). Windows and macOS binaries can be published independently under the same release. If no compatible asset exists, do not show an update notification for that release.
 
-### Planned UI and preferences
+### UI and preference integration requirements
 
 - Update available: installed version, available version, Download, Later and Skip version.
 - Each application must expose a **Check for updates** checkbox in Settings, enabled by default.
@@ -93,7 +96,7 @@ When changing the updater, update this README with the actual dependencies, publ
 
 ## Changelog
 
-- 0.2.0: Windows uses native WinHTTP and Windows TLS/certificate validation via windows-sys 0.52; non-Windows retains reqwest/rustls. Shared JSON parsing via serde_json. No public API change. Native request operations have bounded timeouts and late results are discarded by the existing nonblocking checker. Windows compilation and live tests pending.
+- 0.2.0: Windows uses native WinHTTP and Windows TLS/certificate validation via windows-sys 0.52; non-Windows retains reqwest/rustls. Shared JSON parsing via serde_json. No public API change. Native request operations have bounded timeouts and late results are discarded by the existing nonblocking checker. Windows build and integration confirmed by maintainer; dedicated regression tests remain pending.
 
 - 0.1.0: Rust library, reqwest 0.12 (blocking worker with rustls), serde 1 and semver 1. Public API: Config, Checker::set_enabled, Checker::poll and Update. Includes selection and disabled-state unit tests (not yet run).
 - Initial documentation: architecture, release discovery rules and application registry.
