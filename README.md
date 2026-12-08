@@ -4,7 +4,7 @@ Shared update-checking library for JamieJets PSX applications.
 
 ## Status
 
-Version 0.1.0: non-blocking release discovery library. Host applications own their UI and persistent preferences. Build and live tests pending.
+Version 0.2.0: non-blocking release discovery library. Host applications own their UI and persistent preferences. Build and live tests pending.
 
 ## Application registry
 
@@ -77,7 +77,7 @@ Prefix with the application name, using consistent hyphenation. The version belo
 - Persist the preference independently per application (INI convention: `[Updater]`, `CheckForUpdates=true/false`).
 - Apply changes immediately on Save, without restarting. Default restores the enabled preference; Cancel leaves the saved preference unchanged.
 - Disabled means the updater is entirely inactive: do not initialize its network client, start a new updater worker, make GitHub/API requests, schedule checks or show update notifications.
-- If disabled during an active check, request cancellation, invalidate its result and suppress any pending notification. An already-issued network request cannot be retroactively undone. Version 0.1.0 invalidates its result immediately and relies on request timeouts; a stalled resolver may outlive the logical deadline but cannot block the host or start overlapping checks. Active transport cancellation is not implemented.
+- If disabled during an active check, request cancellation, invalidate its result and suppress any pending notification. An already-issued network request cannot be retroactively undone. The checker invalidates its result immediately and relies on request timeouts; a stalled resolver may outlive the logical deadline but cannot block the host or start overlapping checks. Active transport cancellation is not implemented.
 - Re-enabling permits a fresh check; never overlap workers. Headless mode remains an overriding suppression of update checks.
 - Verify disabled operation with a network-request counter or mock endpoint (zero requests on disabled startup), persistence across restarts, and a disable-during-check test.
 - Persist skipped versions per application.
@@ -91,6 +91,8 @@ Pin consuming applications to a tested updater release tag or commit. The update
 When changing the updater, update this README with the actual dependencies, public API, integration versions, release endpoints, asset names and test status. Do not mark planned features as implemented until verified.
 
 ## Changelog
+
+- 0.2.0: Windows uses native WinHTTP and Windows TLS/certificate validation via windows-sys 0.52; non-Windows retains reqwest/rustls. Shared JSON parsing via serde_json. No public API change. Native request operations have bounded timeouts and late results are discarded by the existing nonblocking checker. Windows compilation and live tests pending.
 
 - 0.1.0: Rust library, reqwest 0.12 (blocking worker with rustls), serde 1 and semver 1. Public API: Config, Checker::set_enabled, Checker::poll and Update. Includes selection and disabled-state unit tests (not yet run).
 - Initial documentation: architecture, release discovery rules and application registry.

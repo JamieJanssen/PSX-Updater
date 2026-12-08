@@ -1,5 +1,6 @@
 //! Non-blocking, opt-in GitHub release discovery. The host owns its UI and preferences.
 use std::{sync::mpsc::{self, Receiver, TryRecvError}, thread, time::{Duration, Instant}};
+mod http;
 use semver::Version;
 use serde::Deserialize;
 
@@ -27,17 +28,12 @@ fn select(releases: Vec<Release>, config: &Config, current: &Version) -> Option<
 }
 fn check(config: Config, start: Instant) -> Result<Option<Update>, String> {
     let current = version(config.version).ok_or("Invalid installed version")?;
-    let client = reqwest::blocking::Client::builder()
-        .user_agent("PSX-Updater/0.1.0")
-        .connect_timeout(Duration::from_secs(3))
-        .redirect(reqwest::redirect::Policy::none())
-        .build().map_err(|e| e.to_string())?;
+    let client = http::Client::new()?;
     let mut best: Option<Update> = None;
     for page in 1.. {
         let remaining = Duration::from_secs(5).checked_sub(start.elapsed()).ok_or("Update check timed out")?;
         let url = format!("https://api.github.com/repos/{}/releases?per_page=100&page={page}", config.repository);
-        let releases: Vec<Release> = client.get(url).timeout(remaining).send()
-            .and_then(|r| r.error_for_status()).and_then(|r| r.json()).map_err(|e| e.to_string())?;
+        let releases: Vec<Release> = serde_json::from_slice(&client.get(&url, remaining)?).map_err(|e| e.to_string())?;
         let last = releases.len() < 100;
         if let Some(u) = select(releases, &config, &current) {
             if best.as_ref().map_or(true, |b| u.version > b.version) { best = Some(u); }
