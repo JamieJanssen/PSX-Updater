@@ -71,7 +71,13 @@ Prefix with the application name, using consistent hyphenation. The version belo
 ### Planned UI and preferences
 
 - Update available: installed version, available version, Download, Later and Skip version.
-- Optional startup checks, enabled by default.
+- Each application must expose a **Check for updates** checkbox in Settings, enabled by default.
+- Persist the preference independently per application (INI convention: `[Updater]`, `CheckForUpdates=true/false`).
+- Apply changes immediately on Save, without restarting. Default restores the enabled preference; Cancel leaves the saved preference unchanged.
+- Disabled means the updater is entirely inactive: do not initialize its network client, start a new updater worker, make GitHub/API requests, schedule checks or show update notifications.
+- If disabled during an active check, request cancellation, invalidate its result and suppress any pending notification. An already-issued network request cannot be retroactively undone; it must terminate within the bounded network deadline without blocking the host application.
+- Re-enabling permits a fresh check; never overlap workers. Headless mode remains an overriding suppression of update checks.
+- Verify disabled operation with a network-request counter or mock endpoint (zero requests on disabled startup), persistence across restarts, and a disable-during-check test.
 - Persist skipped versions per application.
 - No popup in headless mode.
 - Native Windows and macOS integration; avoid blocking the telemetry or application main loop.
