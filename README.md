@@ -47,6 +47,17 @@ Follow pagination when needed. Do not use only `/releases/latest`, since that om
 
 Use HTTPS, a descriptive User-Agent, bounded network timeouts and graceful handling of offline operation and API rate limits. Perform checks off the UI thread, then hand the result to the application's UI. Never automatically execute a downloaded file.
 
+### Failure isolation and network timeouts
+
+The updater must be fail-open: application startup, UI, PSX connections and telemetry must never wait for an update check.
+
+- Run network checks on a separate worker thread; never join or wait for that worker on the application/UI thread, including at shutdown.
+- Connection timeout: 3 seconds. Overall check deadline: 5 seconds, including DNS, redirects, response parsing and pagination. Discard late results; ensure a stuck DNS resolver cannot block the host application.
+- No automatic startup retries. Prevent overlapping checks.
+- Offline operation, DNS/TLS failures, unreachable GitHub, HTTP errors, rate limits, malformed responses and worker failures must produce no popup and no interruption.
+- Diagnostics may be logged in Debug only. Notify only when a valid compatible newer release has been identified.
+- Do not require a successful check to launch or operate the application.
+
 ### Asset naming convention
 
 | OS | Rust architecture | Suffix |
@@ -67,7 +78,7 @@ Prefix with the application name, using consistent hyphenation. The version belo
 
 ## Dependency and maintenance
 
-Pin consuming applications to a tested updater release tag or commit. The updater repository is currently private; building from a Git dependency requires repository access. If public source builds should work without authentication, make this repository public or distribute the library through another accessible source. Do not embed credentials in applications.
+Pin consuming applications to a tested updater release tag or commit. The updater repository is public; consumers can fetch the Git dependency without repository credentials. Do not embed credentials in applications.
 
 When changing the updater, update this README with the actual dependencies, public API, integration versions, release endpoints, asset names and test status. Do not mark planned features as implemented until verified.
 
