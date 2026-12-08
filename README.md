@@ -1,1 +1,76 @@
 # PSX-Updater
+
+Shared update-checking library for JamieJets PSX applications.
+
+## Status
+
+Design and integration registry. The library is not yet implemented; no applications currently use it.
+
+## Application registry
+
+Keep this table up to date whenever the updater is integrated, upgraded or removed.
+
+| Application | Repository | Integration | Release API |
+| --- | --- | --- | --- |
+| PSX Simlink Bridge v2 | [PSX-Simlink-Bridge-v2](https://github.com/JamieJanssen/PSX-Simlink-Bridge-v2) | Planned; first integration | [Releases API](https://api.github.com/repos/JamieJanssen/PSX-Simlink-Bridge-v2/releases) |
+| PSX Launcher | Pending integration | Planned | Not configured |
+| PSX WINCTRL PFPx | Pending integration | Planned | Not configured |
+| PSX Volanta Bridge | Pending integration | Planned | Not configured |
+
+For each integration, record the application version, updater version or pinned commit, supported platforms, exact asset names, invocation location and settings.
+
+### PSX Simlink Bridge v2
+
+- Release page: https://github.com/JamieJanssen/PSX-Simlink-Bridge-v2/releases
+- Release API: https://api.github.com/repos/JamieJanssen/PSX-Simlink-Bridge-v2/releases
+- Verified example: https://github.com/JamieJanssen/PSX-Simlink-Bridge-v2/releases/tag/v2.0.0-beta.5
+- Published Windows asset: `PSX-Simlink-Bridge-Windows-x64.exe`
+- Proposed macOS assets (not yet published): `PSX-Simlink-Bridge-macOS-arm64.zip`, `PSX-Simlink-Bridge-macOS-x64.zip`.
+- Integration version: not yet assigned.
+- Planned startup check: disabled in `--headless` mode; optional startup setting for normal operation.
+
+## Planned architecture
+
+A reusable Rust library compiled into each application, not a separate executable. Each application supplies its own repository, current version and platform-specific asset mapping. No GitHub token is required at runtime for public release repositories.
+
+The initial version will notify users of an available update and offer a download link. Automatic installation and downgrade support are future extensions.
+
+### Release discovery
+
+Use the GitHub REST API:
+
+```text
+GET https://api.github.com/repos/{owner}/{repo}/releases?per_page=100&page=1
+```
+
+Follow pagination when needed. Do not use only `/releases/latest`, since that omits prereleases. Ignore drafts, invalid version tags and automatically generated source archives. Compare semantic versions (optional leading v), not strings or publication dates. Stable installations should default to stable releases; prerelease installations may receive newer prereleases and stable releases. Select the newest eligible release containing a matching platform asset.
+
+Use HTTPS, a descriptive User-Agent, bounded network timeouts and graceful handling of offline operation and API rate limits. Perform checks off the UI thread, then hand the result to the application's UI. Never automatically execute a downloaded file.
+
+### Asset naming convention
+
+| OS | Rust architecture | Suffix |
+| --- | --- | --- |
+| windows | x86_64 | Windows-x64.exe |
+| macos | aarch64 | macOS-arm64.zip |
+| macos | x86_64 | macOS-x64.zip |
+
+Prefix with the application name, using consistent hyphenation. The version belongs in the release tag (e.g. `v2.0.0-beta.5`). Windows and macOS binaries can be published independently under the same release. If no compatible asset exists, do not show an update notification for that release.
+
+### Planned UI and preferences
+
+- Update available: installed version, available version, Download, Later and Skip version.
+- Optional startup checks, enabled by default.
+- Persist skipped versions per application.
+- No popup in headless mode.
+- Native Windows and macOS integration; avoid blocking the telemetry or application main loop.
+
+## Dependency and maintenance
+
+Pin consuming applications to a tested updater release tag or commit. The updater repository is currently private; building from a Git dependency requires repository access. If public source builds should work without authentication, make this repository public or distribute the library through another accessible source. Do not embed credentials in applications.
+
+When changing the updater, update this README with the actual dependencies, public API, integration versions, release endpoints, asset names and test status. Do not mark planned features as implemented until verified.
+
+## Changelog
+
+- Initial documentation: architecture, release discovery rules and application registry. No Rust code or integration yet.
