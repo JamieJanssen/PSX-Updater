@@ -4,7 +4,7 @@ Shared update-checking library for JamieJets PSX applications.
 
 ## Status
 
-Version 0.2.0: non-blocking release discovery library. Host applications own their UI and persistent preferences. Windows integration confirmed working by the maintainer in PSX Simlink Bridge beta.9. Automated regression tests and macOS integration testing remain pending.
+Version 0.2.0: non-blocking release discovery library. Host applications own their UI and persistent preferences. Windows integration confirmed working by the maintainer in PSX Simlink Bridge beta.9. macOS beta.1 integration added; automated regression and macOS live tests remain pending.
 
 ## Application registry
 
@@ -12,7 +12,7 @@ Keep this table up to date whenever the updater is integrated, upgraded or remov
 
 | Application | Repository | Integration | Release API |
 | --- | --- | --- | --- |
-| PSX Simlink Bridge v2 | [PSX-Simlink-Bridge-v2](https://github.com/JamieJanssen/PSX-Simlink-Bridge-v2) | Integrated since beta.6; beta.9 uses 0.2.0 (Windows), maintainer-tested | [Releases API](https://api.github.com/repos/JamieJanssen/PSX-Simlink-Bridge-v2/releases) |
+| PSX Simlink Bridge v2 | [PSX-Simlink-Bridge-v2](https://github.com/JamieJanssen/PSX-Simlink-Bridge-v2) | Windows beta.9: 0.2.0, maintainer-tested; macOS ARM64 beta.1: 0.2.0, testing pending | [Releases API](https://api.github.com/repos/JamieJanssen/PSX-Simlink-Bridge-v2/releases) |
 | PSX Launcher | Pending integration | Planned | Not configured |
 | PSX WINCTRL PFPx | Pending integration | Planned | Not configured |
 | PSX Volanta Bridge | Pending integration | Planned | Not configured |
@@ -25,14 +25,16 @@ For each integration, record the application version, updater version or pinned 
 - Release API: https://api.github.com/repos/JamieJanssen/PSX-Simlink-Bridge-v2/releases
 - Verified example: https://github.com/JamieJanssen/PSX-Simlink-Bridge-v2/releases/tag/v2.0.0-beta.5
 - Published Windows asset: `PSX-Simlink-Bridge-Windows-x64.exe`
-- Proposed macOS assets (not yet published): `PSX-Simlink-Bridge-macOS-arm64.zip`, `PSX-Simlink-Bridge-macOS-x64.zip`.
-- Current integration: 2.0.0-beta.9, Windows x64; updater 0.2.0 pinned to `93a421c6631fe8bb9ddeae0577375bc94139f042` (native WinHTTP).
+- macOS ARM64 asset (not yet published): `PSX-Simlink-Bridge-macOS-arm64.zip`. Intel support is not included.
+- Current Windows integration: 2.0.0-beta.9, Windows x64; updater 0.2.0 pinned to `93a421c6631fe8bb9ddeae0577375bc94139f042` (native WinHTTP).
 - Previous integration: beta.6–beta.7, updater 0.1.0 pinned to `b9cfd616e00f572fde60df6ea58ca1e31e8d539b`.
 - Bridge beta.9 commit: `4a83120b9df9f7b997bae964ce6f08117e94c950`.
 - Bridge beta.8 commit: `bbbb9c4b2b93c9a9829ea9dacd63090cb0e79a53`; initial beta.6 integration: `2d40b5c3da0c39ebe9596afb5a0629e2033cf249`.
-- Invocation: Windows GUI startup and Settings Save; result polled by existing 500 ms UI timer. Nonmodal host-native popup. INI stores CheckForUpdates and SkipVersion. macOS integration pending.
+- Invocation: Windows GUI startup and Settings Save; result polled by existing 500 ms UI timer. Nonmodal host-native popup. INI stores CheckForUpdates and SkipVersion. macOS beta.1 uses native AppKit with the same 500 ms polling, nonmodal update panel and UserDefaults (`com.jamiejanssen.psxsimlinkbridge.v2`).
 - Configuration file: `PSX-Simlink-Bridge.ini`.
 - Windows validation: maintainer reports beta.9 working. The native WinHTTP backend and optimized release profile reduced the executable from approximately 5.2 MB in beta.7 to under 2 MB in beta.8. Dedicated offline, cancellation and automated regression tests are not independently verified.
+- macOS integration: 2.0.0-beta.1, ARM64; same updater 0.2.0 pin (`93a421c6631fe8bb9ddeae0577375bc94139f042`), reqwest/rustls backend, bridge commit `a884c72d8169d8d58d62c7da8748fb252b4bccae`. Compilation and live tests pending.
+- Platform versions are independent during beta. Release tags are shared semantic versions; exact asset-name filtering ignores Windows-only releases on macOS and vice versa. The final stable release may contain both platform assets.
 - Startup check: disabled in `--headless` mode; optional startup setting for normal operation.
 
 ## Architecture
